@@ -20,37 +20,51 @@ function farmSummary(array $values): void { ?>
 $heading=match($mode) {
     'form'=>$id?'Edit '.(['farms'=>'farm','products'=>'product','harvests'=>'harvest','plans'=>'cultivation plan','funding'=>'proposal'][$section]):$createLabel,
     'detail'=>match($section) {
-        'orders'=>'Order #'.$row['order_number'],'procurement'=>$row['crop_name'].' request',default=>$row['crop_name']
+        'farms'=>$row['farm_name'],'orders'=>'Order #'.$row['order_number'],'procurement'=>$row['crop_name'].' request',default=>$row['crop_name']
     },
     default=>$moduleTitle
 };
 $saveUrl='api/'.farmRoute($section,3);
+if (isset($fundingScreen)) {
+    $heading=$moduleTitle;
+    $saveUrl='api/farmer_funding_action.php';
+}
+$listUrl=match($fundingScreen ?? '') {
+    'offers','offer'=>'farmer_funding_offers.php',
+    'agreements','agreement','progress'=>'farmer_funding_agreements.php',
+    default=>farmRoute($section)
+};
 $notice=$_SESSION['farm_notice'] ?? '';
 unset($_SESSION['farm_notice']);
 $tab=($section==='procurement' && ($_GET['tab'] ?? '')==='offers')?'offers':'';
 $notifications=farmQuery('SELECT title,message,SUM(is_read=0) OVER () AS unread FROM notifications WHERE user_id=? ORDER BY notification_id DESC LIMIT 10',[$farmer])->fetchAll();
 ?>
-<main id="main" class="work farm-module" data-section="<?= h($section) ?>" data-owner="<?= $farmer ?>"
-      data-mode="<?= h($mode) ?>" data-save="<?= h($saveUrl) ?>" data-list="<?= h(farmRoute($section)) ?>"
+<main id="main" class="work farm-module" data-section="<?= h($fundingScreen ?? $section) ?>" data-owner="<?= $farmer ?>"
+      data-mode="<?= h($mode) ?>" data-save="<?= h($saveUrl) ?>" data-list="<?= h($listUrl) ?>"
       data-id="<?= $id ?>" data-version="<?= h(farmVersion([$row,$offer])) ?>">
   <div class="actions split">
     <h1><?= h($heading) ?></h1>
     <?php if ($mode==='list' && $createLabel): ?>
       <a class="button" href="<?= h(farmRoute($section,1)) ?>">+ <?= h($createLabel) ?></a>
-    <?php elseif ($mode!=='list'): ?>
+    <?php elseif ($mode!=='list' && !isset($fundingScreen)): ?>
       <a class="return-list" href="<?= h(farmRoute($section)) ?>">← Back to <?= h($moduleTitle) ?></a>
     <?php endif; ?>
   </div>
   <?php if ($section==='funding'): ?>
+    <nav class="actions tabs" aria-label="Funding">
+      <a href="farmer_funding.php" <?= !isset($fundingScreen) || in_array($fundingScreen,['offer','offers'],true)?'aria-current="page"':'' ?>>My proposals</a>
+      <a href="farmer_funding_agreements.php" <?= in_array($fundingScreen ?? '',['agreements','agreement','progress'],true)?'aria-current="page"':'' ?>>Funding agreements</a>
+    </nav>
     <p class="coordination">ⓘ Funding records and expressions of interest are illustrative for coordination only. No payments, bank transfers, investment execution, or guaranteed returns occur on AgroLink.</p>
   <?php elseif ($section==='harvests'): ?>
     <p class="info">These are upcoming harvest estimates for planning only. They are not available for purchase or reservation.</p>
   <?php endif; ?>
   <p role="status" id="farm-note" tabindex="-1" aria-live="polite" <?= $notice?'':'hidden' ?>><?= h($notice) ?></p>
-  <?php if ($mode==='list'): ?>
+  <?php if (isset($fundingScreen)): require __DIR__.'/funding_view.php';
+  elseif ($mode==='list'): ?>
     <?php if ($section==='procurement'): ?>
       <nav class="actions tabs"><a href="farmer_procurement.php?status=open" <?= !$tab?'aria-current="page"':'' ?>>Open buyer requests</a>
-        <a href="farmer_procurement.php?tab=offers" <?= $tab?'aria-current="page"':'' ?>>My submitted offers</a></nav>
+        <a href="farmer_procurement.php?tab=offers" <?= $tab?'aria-current="page"':'' ?>>My procurement offers</a></nav>
     <?php endif; ?>
     <form class="tools box" id="farm-filters">
       <label>Search<input name="q" type="search" maxlength="150" placeholder="<?= $section==='orders'?'Order number or crop':($section==='farms'?'Farm name':'Crop name') ?>"></label>
@@ -68,7 +82,7 @@ $notifications=farmQuery('SELECT title,message,SUM(is_read=0) OVER () AS unread 
       }
       if (in_array($section,['procurement','harvests'],true)) {
           picker('district','District',[''=>'All districts']+farmChoices('district'));
-          picker('sort','Sort',[''=>'Soonest first','newest'=>'Newest']);
+          if (!$tab) picker('sort','Sort',[''=>'Soonest first','newest'=>'Newest']);
       } ?>
       <button type="reset">Clear filters</button>
     </form>

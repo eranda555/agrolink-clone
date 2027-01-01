@@ -16,6 +16,8 @@ $brandUrl = !empty($headerMinimal) ? 'index.php' : $base . '#home';
   <link rel="stylesheet" href="assets/css/navbar-glass.css">
   <?php if (!empty($buyerWorkspace)): ?>
     <link rel="stylesheet" href="assets/css/dashboard.css">
+    <link rel="stylesheet" href="assets/css/account.css">
+    <?php if (!empty($sharedWorkspace)): ?><script type="module" src="assets/js/account.js"></script><?php endif; ?>
     <script type="module" src="assets/js/dashboard.js"></script>
   <?php endif; ?>
   <?php if (!empty($farmerWorkspace)): ?>
@@ -30,6 +32,15 @@ $brandUrl = !empty($headerMinimal) ? 'index.php' : $base . '#home';
   <?php if (isset($workspaceSection)): ?>
     <link rel="stylesheet" href="assets/css/workspace.css">
     <script type="module" src="assets/js/workspace.js"></script>
+  <?php endif; ?>
+  <?php if (!empty($adminWorkspace)): ?>
+    <link rel="stylesheet" href="assets/css/investor.css">
+    <link rel="stylesheet" href="assets/css/admin.css">
+    <script type="module" src="assets/js/admin.js"></script>
+  <?php endif; ?>
+  <?php if (!empty($investorWorkspace)): ?>
+    <link rel="stylesheet" href="assets/css/investor.css">
+    <script type="module" src="assets/js/investor.js"></script>
   <?php endif; ?>
   <?php if (!empty($isOrders)): ?>
     <link rel="stylesheet" href="assets/css/orders.css">

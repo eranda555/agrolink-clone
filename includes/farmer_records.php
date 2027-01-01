@@ -7,19 +7,25 @@ const FARM_TABLES = [
     'procurement'=>['procurement_requests','request_id','Procurement','',[]],
     'orders'=>['orders','order_id','Incoming Orders','',['pending','accepted','processing','ready','completed','rejected','cancelled']],
     'plans'=>['cultivation_plans','plan_id','Cultivation Plans','Create cultivation plan',['draft','active','completed','cancelled']],
-    'funding'=>['funding_proposals','proposal_id','Funding','New proposal',['draft','pending_review','approved','published','closed','rejected']]
+    'funding'=>['funding_proposals','proposal_id','My proposals','Create proposal',['draft','pending_review','approved','published','closed','rejected']]
 ];
 const FARM_DISTRICTS=['Ampara','Anuradhapura','Badulla','Batticaloa','Colombo','Galle','Gampaha','Hambantota',
     'Jaffna','Kalutara','Kandy','Kegalle','Kilinochchi','Kurunegala','Mannar','Matale','Matara','Monaragala',
     'Mullaitivu','Nuwara Eliya','Polonnaruwa','Puttalam','Ratnapura','Trincomalee','Vavuniya'];
 const FARM_UNITS=['kg','g','tonne','piece','bunch','crate','bag'];
 const ORDER_STEPS=[
-    'pending'=>['accepted'=>'Confirm order','rejected'=>'Decline order'],
+    'pending'=>['accepted'=>'Accept order','rejected'=>'Reject order'],
     'accepted'=>['processing'=>'Start processing','cancelled'=>'Cancel order'],
     'processing'=>['ready'=>'Mark ready','cancelled'=>'Cancel order'],
     'ready'=>['completed'=>'Mark completed','cancelled'=>'Cancel order']
 ];
 [$table,$pk,$moduleTitle,$createLabel,$statuses]=FARM_TABLES[$section];
+
+function historyAvailable(): bool
+{
+    return (bool)farmQuery("SELECT 1 FROM information_schema.tables WHERE table_schema=DATABASE()
+        AND table_name='order_status_history'")->fetchColumn();
+}
 
 function ownOffer(int $id,bool $lock=false): array
 {

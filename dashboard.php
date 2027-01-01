@@ -10,6 +10,14 @@ try {
         header('Location: login.php?next=dashboard.php');
         exit;
     }
+    if ($user['role']==='administrator') {
+        header('Location: admin_dashboard.php');
+        exit;
+    }
+    if ($user['role']==='investor') {
+        header('Location: investor_dashboard.php');
+        exit;
+    }
     $db = database();
     if ($user['role'] === 'buyer') {
         require __DIR__ . '/includes/buyer.php';

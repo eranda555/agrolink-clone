@@ -12,6 +12,19 @@ if (is_string($next) && preg_match('/\Aproduct\.php\?id=([1-9][0-9]{0,9})\z/', $
     && (int)$match[1] <= 4294967295) {
     $returnTo = 'product.php?id=' . (int)$match[1];
 }
+// Preserve farmer funding links across sign-in without accepting arbitrary URLs.
+if (is_string($next) && (in_array($next,['farmer_funding.php','farmer_funding_agreements.php','funding_proposal_form.php'],true)
+    || (preg_match('/\A(?:farmer_funding_offers|farmer_funding_offer_detail|farmer_funding_agreement_detail|publish_progress_update|funding_proposal_detail|funding_proposal_form)\.php\?id=([1-9]\d{0,9})\z/', $next, $ref)
+        && (int)$ref[1]<=4294967295))) {
+    $returnTo=$next;
+}
+if (is_string($next) && (in_array($next,['investor_dashboard.php','funding_opportunities.php','investor_funding_offers.php',
+    'investor_funding_agreements.php','profile.php','notifications.php'],true) ||
+    (preg_match('/\A(?:opportunity_detail|funding_offer_form|investor_funding_offer_detail|investor_funding_agreement_detail|project_progress)\.php\?id=([1-9]\d{0,9})\z/',$next,$ref)
+        && (int)$ref[1]<=4294967295))) $returnTo=$next;
+if (is_string($next) && (preg_match('/\Aadmin_(?:dashboard|users|provision|categories|listings|proposals|orders|reports|audit_logs)\.php\z/',$next)
+    || (preg_match('/\Aadmin_(?:user|listing|proposal|order)_detail\.php\?id=([1-9]\d{0,9})\z/',$next,$ref)
+        && (int)$ref[1]<=4294967295))) $returnTo=$next;
 require __DIR__ . '/includes/account.php';
 
 $loggedOut = !empty($_SESSION['logged_out']);
@@ -50,10 +63,7 @@ require __DIR__ . '/includes/header.php';
       </div>
       <div class="auth-field">
         <label for="login-password">Password</label>
-        <details id="password-help">
-          <summary>Forgot password?</summary>
-          <p>Self-service password reset isn't enabled on this local demo yet. Please contact the system administrator to reset your credentials.</p>
-        </details>
+        <a href="forgot_password.php">Forgot password?</a>
         <div class="auth-secret">
           <input id="login-password" name="password" type="password" autocomplete="current-password"
                  required placeholder="Enter your password">

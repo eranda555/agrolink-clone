@@ -39,9 +39,10 @@ case 'procurement':
         WHERE a.request_id=x.request_id AND a.farmer_id=? ORDER BY (a.offer_status='accepted') DESC,(a.offer_status='pending') DESC,a.offer_id DESC LIMIT 1)";
     $where=$offers?' WHERE o.offer_id IS NOT NULL':" WHERE x.request_status='open'";
     $fields.='x.crop_name,x.required_quantity,x.quantity_unit,x.preferred_min_price,x.preferred_max_price,x.required_date,x.district,
-        x.request_status AS status,o.offer_status,o.offered_quantity,o.offered_price';
+        x.request_status AS status,o.created_at AS submitted_at,o.offer_status,o.offered_quantity,o.offered_price';
     $search='x.crop_name';
-    if ($sort!=='newest') $order='x.required_date,x.request_id';
+    if ($offers) $order='o.created_at DESC,o.offer_id DESC';
+    elseif ($sort!=='newest') $order='x.required_date,x.request_id';
     break;
 case 'orders':
     $from.=' JOIN users u ON u.user_id=x.buyer_id LEFT JOIN buyer_profiles b ON b.user_id=u.user_id';
@@ -64,7 +65,7 @@ case 'plans':
 case 'funding':
     $from.=' JOIN cultivation_plans c ON c.plan_id=x.plan_id AND c.farmer_id=x.farmer_id
         JOIN farms f ON f.farm_id=c.farm_id AND f.farmer_id=c.farmer_id';
-    $fields.="x.crop_name,x.requested_amount,x.proposal_status AS status,f.farm_name,f.district,
+    $fields.="x.crop_name,x.plan_id,x.funding_purpose,x.expected_duration_months,x.requested_amount,x.proposal_status AS status,f.farm_name,f.district,
         (SELECT COUNT(*) FROM funding_offers a WHERE a.proposal_id=x.proposal_id AND a.offer_status<>'withdrawn') AS interests";
     $state='x.proposal_status';
     $search='x.crop_name';

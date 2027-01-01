@@ -1,0 +1,39 @@
+#inv-dashboard { display:grid; gap:24px; grid-template-columns:minmax(0,1fr) }
+#inv-filters,#updates { scroll-margin-top:88px }
+#buyer-nav.investor-nav .identity { display:flex; overflow-wrap:anywhere }
+.inv-avatar { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; background:#e4efe5; color:#15543e }
+.inv { font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.inv [hidden] { display:none }
+.inv h1,.inv h2,.inv h3 { color:#15543e; margin:0 }
+.inv h3 { font-size:1.05rem; margin:16px 0 8px }
+.inv .box > p { margin-block:12px }
+.inv .box > .button { margin-top:20px }
+.inv small,.inv-note { display:block; color:#4f6358; font-size:.9rem }
+.inv-note { border:1px solid #dbe5de; border-radius:12px; padding:12px 16px }
+.inv-grid,#inv-results,.inv-action { display:grid; grid-template-columns:minmax(0,1fr); gap:20px }
+.inv-grid .inv-stat { font-weight:600; color:#4f6358 }
+.inv-stat strong { display:block; color:#15543e; font-size:2rem; margin-top:12px }
+.inv .inv-card { display:flex; flex-direction:column; gap:10px; padding:16px }
+.inv-card img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:8px }
+.inv-card strong { margin-top:auto }
+.inv-card a { padding-top:12px; border-top:1px solid #dbe5de }
+.inv a { color:#15543e; font-weight:700 }
+.inv a.button { color:white }
+.inv .state { white-space:normal }
+.inv textarea { display:block; width:100%; font:inherit; font-weight:400; padding:12px; margin-top:6px; resize:vertical; border:1px solid #bfc9c2; border-radius:8px }
+.inv .inv-action.actions { display:flex }
+.inv .pair { align-items:start }
+.inv .inv-action :is(input,.pick-trigger) { width:100% }
+.inv :is(.box,td,dd) { min-width:0; overflow-wrap:anywhere }
+.inv #inv-results[aria-busy=true] :is(td,article,.box) { background:#e4efe5; color:transparent }
+.inv #inv-results[aria-busy=true] :is(td,article,.box) > * { visibility:hidden }
+@media(min-width:700px) { .inv-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(min-width:1200px) { .inv-grid { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+@media(prefers-reduced-motion:no-preference) {
+  .inv-stat,.inv-card { transition:transform 170ms ease }
+  .inv-stat:hover,.inv-card:hover { transform:translateY(-3px) }
+  .inv #inv-results[aria-busy=true] { animation:inv-pulse .7s infinite alternate }
+  .inv button[aria-busy=true]::before { content:""; display:inline-block; width:1em; height:1em; border:2px solid; border-right-color:transparent; border-radius:50%; animation:inv-spin .8s linear infinite }
+  @keyframes inv-spin { to { transform:rotate(1turn) } }
+  @keyframes inv-pulse { to { opacity:.55 } }
+}

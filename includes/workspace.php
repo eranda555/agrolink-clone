@@ -134,7 +134,7 @@ if (($user['role'] ?? '') !== 'buyer') {
     foreach (['id','request_id'] as $key) {
         if ($value = positiveId($_GET[$key] ?? null)) { $next .= "?$key=$value"; break; }
     }
-    header('Location: '.($user ? 'dashboard.php' : 'login.php?next='.rawurlencode($next)));
+    header('Location: '.($user ? 'access_denied.php' : 'login.php?next='.rawurlencode($next)));
     exit;
 }
 if ($isWorkApi) {

@@ -1,8 +1,8 @@
 <?php
 const FARM_ROUTES = [
-    'farms' => ['farmer_farms','farm_form','','save_farm'],
+    'farms' => ['farmer_farms','farm_form','farmer_farm_detail','save_farm'],
     'products' => ['farmer_products','product_form','','save_product'],
-    'harvests' => ['farmer_harvests','harvest_form','','save_harvest'],
+    'harvests' => ['farmer_harvests','harvest_form','farmer_harvest_detail','save_harvest'],
     'procurement' => ['farmer_procurement','','farmer_request_detail','save_farmer_offer'],
     'orders' => ['farmer_orders','','farmer_order_detail','update_farmer_order_status'],
     'plans' => ['farmer_cultivation_plans','cultivation_plan_form','cultivation_plan_detail','save_cultivation_plan'],

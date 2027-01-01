@@ -45,6 +45,9 @@ function changeOrder(array $r,string $action): void
             if ($changed->rowCount()!==1) staleFarm();
         }
     }
+    if (historyAvailable()) {
+        farmQuery('INSERT INTO order_status_history (order_id,order_status) VALUES (?,?)',[$id,$action]);
+    }
     farmQuery('UPDATE orders SET order_status=? WHERE order_id=? AND farmer_id=?',[$action,$id,$farmer]);
     farmQuery("INSERT INTO notifications (user_id,title,message,notification_type,related_entity_type,related_entity_id)
         VALUES (?,'Order update',?,'order_update','order',?)",[$r['buyer_id'],'Order '.$r['order_number'].' is now '.$action.'.',$id]);
@@ -62,7 +65,6 @@ function saveOffer(array $r,array $offer,string $action): void
     }
     if ($action!=='save') staleFarm();
     $v=checkedFields('procurement');
-    requireFarm($v['farm_id']);
     $args=[$v['offered_quantity'],$v['offered_price'],$v['comments'],$farmer];
     if ($pending) {
         farmQuery('UPDATE procurement_offers SET offered_quantity=?,offered_price=?,comments=? WHERE farmer_id=? AND offer_id=?',[...$args,$offer['offer_id']]);
@@ -110,8 +112,27 @@ $version=farmVersion([$r,$offer]);
 if ($id && (($section==='products' && $action==='archive') || ($section==='harvests' && $action==='withdraw'))) {
     $version=farmVersion([$id,$r['listing_status'] ?? $r['status'],$r['updated_at']]);
 }
-if ($id && !hash_equals($version,postText('version'))) staleFarm();
-if ($section==='orders') {
+if ($id && !hash_equals($version,postText('version')) &&
+    !($section==='harvests' && $action==='withdraw' && hash_equals(farmVersion([$r,[]]),postText('version')))) staleFarm();
+if ($section==='funding' && $id && $action==='review') {
+    if ($r['proposal_status']!=='draft') staleFarm();
+    $plan=farmQuery("SELECT crop_name,total_estimated_expenses FROM cultivation_plans
+        WHERE plan_id=? AND farmer_id=? AND plan_status<>'cancelled' FOR UPDATE",[$r['plan_id'],$farmer])->fetch();
+    if (!$plan || $plan['crop_name']!==$r['crop_name'] || $plan['total_estimated_expenses']!=$r['estimated_cost'])
+        farmFail('Review the linked plan and save the latest crop and costs before submitting.');
+    saveFarmFields(['proposal_status'=>'pending_review']);
+} elseif ($section==='plans' && $id && $action==='expenses') {
+    if (!in_array($r['plan_status'],['draft','active'],true)) staleFarm();
+    require_once __DIR__.'/plan_budget.php';
+    applyExpenses($id,$farmer);
+} elseif ($section==='farms' && $id && $action==='remove') {
+    foreach (['products','harvest_listings','cultivation_plans'] as $linked) {
+        if (farmQuery("SELECT 1 FROM $linked WHERE farm_id=? AND farmer_id=? LIMIT 1 FOR UPDATE",[$id,$farmer])->fetchColumn()) {
+            farmFail('Keep this farm because it has linked products, harvests or cultivation plans.');
+        }
+    }
+    farmQuery('DELETE FROM farms WHERE farm_id=? AND farmer_id=?',[$id,$farmer]);
+} elseif ($section==='orders') {
     changeOrder($r,$action);
 } elseif ($section==='procurement') {
     saveOffer($r,$offer,$action);
@@ -157,20 +178,23 @@ if ($section==='orders') {
         break;
     case 'funding':
         if ($id && $r['proposal_status']!=='draft') staleFarm();
-        if (!farmQuery("SELECT plan_id FROM cultivation_plans WHERE plan_id=? AND farmer_id=? AND farm_id=? AND plan_status<>'cancelled' FOR UPDATE",
-            [$v['plan_id'],$farmer,$v['farm_id']])->fetchColumn()) farmFail('Choose a plan for this farm.',422,'plan_id');
+        $plan=farmQuery("SELECT crop_name,total_estimated_expenses FROM cultivation_plans WHERE plan_id=? AND farmer_id=? AND farm_id=? AND plan_status<>'cancelled' FOR UPDATE",
+            [$v['plan_id'],$farmer,$v['farm_id']])->fetch();
+        if (!$plan) farmFail('Choose a plan for this farm.',422,'plan_id');
+        if ($v['crop_name']!==$plan['crop_name'] || $v['estimated_cost']!=$plan['total_estimated_expenses'])
+            farmFail('The linked plan changed. Reload to review the latest crop and costs.',409);
         unset($v['farm_id']);
         $v['proposal_status']=$action==='submit'?'pending_review':'draft';
         break;
     }
     saveFarmFields($v);
-    if ($section==='plans') {
-        farmQuery('UPDATE cultivation_plans SET estimated_revenue=ROUND(expected_yield*expected_selling_price,2),
-            estimated_profit_loss=estimated_revenue-total_estimated_expenses WHERE plan_id=? AND farmer_id=?',[$id,$farmer]);
-    }
+}
+if ($section==='plans' && in_array($action,['save','expenses'],true)) {
+    require_once __DIR__.'/plan_budget.php';
+    recalculatePlan($id,$farmer);
 }
 $db->commit();
 unset($upload,$_SESSION['farm_forms'][$token]);
-$next=FARM_ROUTES[$section][2]?farmRoute($section,2).'?id='.$id:farmRoute($section);
+$next=$action!=='remove' && FARM_ROUTES[$section][2]?farmRoute($section,2).'?id='.$id:farmRoute($section);
 $_SESSION['farm_notice']='Changes saved.';
 farmReply(['success'=>true,'id'=>$id,'redirect'=>$next]);

@@ -54,7 +54,8 @@ if (($user['role'] ?? '')!=='farmer') {
     if ($api) farmFail('A farmer account is required.',$user?403:401);
     $next=basename($_SERVER['SCRIPT_NAME']);
     if ($ref=farmId($_GET['id'] ?? null)) $next.='?id='.$ref;
-    header('Location: '.($user?'dashboard.php':'login.php?next='.rawurlencode($next)));
+    $denied=is_file(__DIR__.'/../access_denied.php')?'access_denied.php':'dashboard.php';
+    header('Location: '.($user?$denied:'login.php?next='.rawurlencode($next)));
     exit;
 }
 if ($_SERVER['REQUEST_METHOD']!==($mode==='save'?'POST':'GET')) farmFail('Unsupported method.',405);
@@ -69,11 +70,16 @@ $input=$mode==='save'?$_POST:$_GET;
 $id=farmId($input['id'] ?? null);
 if ((isset($input['id']) || $mode==='detail') && !$id) farmFail('Record not found.',404);
 require __DIR__.'/farmer_records.php';
+if (isset($fundingScreen)) require __DIR__.'/funding_workflow.php';
 if ($mode==='read') require __DIR__.'/farmer_list.php';
 if ($mode==='save') require __DIR__.'/farmer_save.php';
 
-$row=$id?farmRecord($id):[];
-if ($id && !$row) farmFail('Record unavailable or no longer shared.',404);
+$row=isset($fundingScreen) && $mode==='detail'
+    ? fundingRecord($id,$fundingScreen!=='offer') : ($id?farmRecord($id):[]);
+if ($id && !$row) {
+    if ($section==='procurement') farmFail('This request is closed or no longer available.',404);
+    farmFail('Record unavailable or no longer shared.',404);
+}
 $offer=$section==='procurement' && $id ? ownOffer($id) : [];
 $farmerWorkspace=$buyerWorkspace=$headerMinimal=$farmModule=true;
 $workspaceSection='farmer';

@@ -1,0 +1,44 @@
+#buyer-nav a.identity { display:flex; overflow-wrap:anywhere }
+.buyer .account-avatar {
+  display:inline-grid; place-items:center; border-radius:50%; overflow:clip;
+  width:42px; height:42px; background:#e4efe5; color:#15543e; vertical-align:middle;
+}
+.account-avatar img { width:100%; height:100%; min-height:0; object-fit:cover }
+.workspace-bar .account-avatar { width:28px; height:28px; font-size:12px }
+.workspace-bar details div { overflow-wrap:anywhere }
+.workspace-bar details a,.account-work a:not(.button) { font-weight:700; color:#15543e }
+#farm-alerts { margin-top:12px }
+.account-work { font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.account-work [hidden] { display:none }
+.account-work .account-denied { max-width:620px; margin:6vh auto }
+.account-denied p { margin:16px 0 24px }
+.account-work #profile-editor { width:min(100%,820px); margin:auto }
+#profile-editor,#inbox { display:grid; grid-template-columns:minmax(0,1fr); gap:20px }
+#profile-editor .profile-photo > div { flex:1 1 190px; min-width:0 }
+#profile-editor .account-avatar { width:84px; height:84px; font-size:26px }
+#profile-editor :is(input,.pick,label,textarea) { min-width:0; max-width:100%; font-weight:500 }
+#profile-editor input[readonly] { color:#4f6358; background:#f8f8f1 }
+#profile-editor textarea { display:block; padding:12px; margin-top:6px; width:100%; border-radius:8px; border:1px solid #bfc9c2; font:inherit; resize:vertical }
+#profile-editor input[type=file] { padding:8px 0; height:auto; border:0; background:transparent }
+#profile-editor input::file-selector-button { padding:8px 12px; border:0; border-radius:8px; color:#15543e; background:#e4efe5; cursor:pointer }
+#profile-editor .remove-photo { display:flex; align-items:center; gap:8px; margin-top:10px }
+#profile-editor input[type=checkbox] { margin:0; width:18px; height:18px; accent-color:#15543e }
+#inbox a[aria-current] { padding:8px 16px; background:#e4efe5; border-radius:8px }
+#inbox small,.profile-photo small { color:#4f6358 }
+#read-feedback:empty { display:none }
+#inbox .message-row + .message-row { border-top:1px solid #dbe5de; margin-top:20px; padding-top:20px }
+#inbox .message-row p { margin:10px 0 16px }
+#inbox[aria-busy=true] .message-row { min-height:130px; border-radius:8px; background:#e4efe5 }
+#inbox[aria-busy=true] .message-row > * { visibility:hidden }
+@media(max-width:480px) {
+  .workspace-bar .account-avatar { width:22px; height:22px; font-size:10px }
+  .buyer .workspace-bar { font-size:clamp(10px,3.1vw,13px) }
+  .workspace-bar #unread { font-size:10px }
+  .account-work .box { padding:16px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .account-work button[aria-busy=true]::before { content:""; display:inline-block; margin-right:6px; width:1em; height:1em; border-radius:50%; border:2px solid; border-right-color:transparent; animation:account-spin .8s linear infinite }
+  @keyframes account-spin { to { transform:rotate(360deg) } }
+  #inbox .message-row { animation:message-in 160ms ease-out }
+  @keyframes message-in { from { opacity:0; transform:translateY(4px) } }
+}

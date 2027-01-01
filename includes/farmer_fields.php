@@ -16,7 +16,7 @@ function farmFields(string $section): array
         'harvests'=>$farm+$crop+$category+['expected_harvest_date'=>['Expected harvest date','date'],
             'estimated_quantity'=>['Estimated quantity','quantity'],'quantity_unit'=>['Unit',FARM_UNITS],
             'indicative_price'=>['Indicative LKR per unit (optional)','estimate'],'status'=>['Status',['published','draft','pending','closed']]],
-        'procurement'=>$farm+['offered_quantity'=>['Offered quantity','quantity'],'offered_price'=>['Offered LKR per unit','price'],
+        'procurement'=>['offered_quantity'=>['Offered quantity','quantity'],'offered_price'=>['Offered LKR per unit','price'],
             'comments'=>['Comments (optional)','optional']],
         'plans'=>$farm+$crop+$area+['planting_date'=>['Planting date','date'],'expected_harvest_date'=>['Expected harvest date','date'],
             'expected_yield'=>['Estimated yield','quantity'],'yield_unit'=>['Yield unit',FARM_UNITS],

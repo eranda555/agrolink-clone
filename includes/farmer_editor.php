@@ -14,7 +14,16 @@ if ($section==='funding' && !farmChoices('plan_id')) {
     return;
 }
 $values=$section==='procurement'?$offer:$row;
+if ($section==='funding' && !$id && ($prefill=filter_input(INPUT_GET,'plan_id',FILTER_VALIDATE_INT))) {
+    $values=farmQuery("SELECT plan_id,farm_id FROM cultivation_plans WHERE plan_id=? AND farmer_id=? AND plan_status<>'cancelled'",
+        [$prefill,$farmer])->fetch() ?: [];
+}
 ?>
+<?php if ($section==='funding'):
+    $plans=farmQuery("SELECT plan_id,farm_id,crop_name,total_estimated_expenses FROM cultivation_plans
+        WHERE farmer_id=? AND plan_status<>'cancelled'",[$farmer])->fetchAll(); ?>
+    <p class="info" id="linked-plans" data-plans="<?= h(json_encode($plans,JSON_THROW_ON_ERROR)) ?>">Choose a plan to fill in the farm, crop and estimated cost.</p>
+<?php endif; ?>
 <form id="farm-editor" class="box" action="<?= h($saveUrl) ?>" enctype="multipart/form-data" method="post" novalidate>
   <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
   <?php if (!$id):
@@ -28,7 +37,7 @@ $values=$section==='procurement'?$offer:$row;
   <?php endif; ?>
   <?php if ($section==='procurement'): ?>
     <h2><?= $offer?'Update your offer':'Submit an offer' ?></h2>
-    <p>Quote per <?= h($row['quantity_unit']) ?>. The farm confirms your eligibility. Offers are recorded under your farmer account.</p>
+    <p>Quote per <?= h($row['quantity_unit']) ?>. Offers are recorded under your farmer account.</p>
   <?php elseif ($section==='products'): ?>
     <p>New listings and changes to photos, crops, categories or farms require approval before they appear in the marketplace.</p>
   <?php endif; ?>
@@ -56,11 +65,14 @@ $values=$section==='procurement'?$offer:$row;
       <label>Photo (optional, up to 3 MB)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"><small></small></label>
     <?php endif; ?>
   </div>
+  <?php if ($section==='procurement'): ?>
+    <output class="info" id="offer-total" aria-live="polite">Offer total · LKR 0.00</output>
+  <?php endif; ?>
   <div class="actions">
     <?php if ($section==='funding'): ?>
-      <button class="button" value="submit">Submit proposal</button><button class="button outline" value="save">Save draft</button>
+      <button class="button outline" value="save">Save draft</button><button class="button" value="submit">Submit for review</button>
     <?php else: ?>
-      <button class="button" value="save"><?= $section==='procurement' && !$offer?'Submit offer':($id?'Save changes':h($createLabel)) ?></button>
+      <button class="button" value="save"><?= $section==='procurement' && !$offer?'Submit offer':($section==='plans'?'Save plan':($id?'Save changes':h($createLabel))) ?></button>
     <?php endif; ?>
     <a class="return-list" href="<?= h(farmRoute($section)) ?>">Cancel</a>
     <?php if ($section==='procurement' && $offer) farmButton('withdraw','Withdraw offer',true); ?>

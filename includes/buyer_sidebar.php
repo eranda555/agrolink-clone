@@ -14,8 +14,7 @@ try {
     $alertsUnavailable = true;
 }
 $unread = (int)($notifications[0]['unread'] ?? 0);
-$names = preg_split('/\s+/u', trim($user['full_name']));
-$initials = mb_strtoupper(mb_substr($names[0], 0, 1) . (count($names) > 1 ? mb_substr(end($names), 0, 1) : ''));
+require_once __DIR__.'/identity.php';
 ?>
 <aside id="buyer-nav">
   <nav aria-label="Buyer workspace">
@@ -25,7 +24,7 @@ $initials = mb_strtoupper(mb_substr($names[0], 0, 1) . (count($names) > 1 ? mb_s
     <a href="procurement_requests.php" <?= ($workspaceSection ?? "") === "request" ? 'aria-current="page"' : "" ?>>My Procurement Requests</a>
     <a href="orders.php" <?= $ordersView ? 'aria-current="page"' : '' ?>>My Orders</a>
   </nav>
-  <div class="identity"><b><?= h($initials) ?></b><div><strong><?= h($user['full_name']) ?></strong><p>Buyer account</p></div></div>
+  <?php accountIdentity($user); ?>
 </aside>
 <div tabindex="-1" class="offcanvas offcanvas-start" id="buyer-drawer" aria-label="Buyer menu"><button aria-label="Close menu">×</button></div>
 <div class="workspace-bar">
@@ -50,13 +49,7 @@ $initials = mb_strtoupper(mb_substr($names[0], 0, 1) . (count($names) > 1 ? mb_s
   <?php endif; ?>
   <button id="cart-open" aria-controls="mini-cart">Cart <b id="cart-count"><?= count($_SESSION['cart'] ?? []) ?></b></button>
   <?php endif; ?>
-  <details><summary>Notifications<?= $unread ? ' ('.$unread.')' : '' ?></summary><div>
-    <?php if (!$notifications): ?><?= isset($alertsUnavailable) ? 'Notifications unavailable.' : 'No notifications yet.' ?><?php endif; ?>
-    <?php foreach ($notifications as $note): ?>
-      <strong><?= $note['is_read'] ? '' : 'New · ' ?><?= h($note['title']) ?></strong><p><?= h($note['message']) ?></p>
-    <?php endforeach; ?>
-  </div></details>
-  <details><summary>Profile</summary><div><?= h($user['full_name']) ?><p>Buyer account</p></div></details>
+  <?php accountMenus($user,$notifications ?? [],isset($alertsUnavailable)); ?>
   <form action="logout.php" method="post">
     <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
     <button>Log out</button>
