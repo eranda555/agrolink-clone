@@ -1,0 +1,30 @@
+#buyer-nav.admin-nav .identity { display:flex; overflow-wrap:anywhere }
+.admin :is(.box,td,dd) { min-width:0; overflow-wrap:anywhere }
+.admin .admin-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:16px }
+.admin .inv-stat { padding:16px }
+.admin .tools :is(label,.pick) { min-width:0 }
+.admin .tools input { min-width:0 }
+.admin #admin-action .pick-menu { inset:auto 0 calc(100% - 24px) }
+.admin .pick-trigger { white-space:normal; text-align:left }
+.admin .pick-trigger::after { flex:none }
+.admin #provision,.admin #admin-action,#admin-results { display:grid; grid-template-columns:minmax(0,1fr); gap:16px }
+.admin #provision { max-width:620px; width:100%; margin:auto }
+.admin #admin-dialog { max-width:min(480px,94vw); width:100%; overflow-wrap:anywhere }
+.admin #admin-dialog .pick-menu { max-height:130px }
+.admin .review-photo { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:12px; margin-bottom:16px }
+.admin .admin-thumb { width:72px; aspect-ratio:4/3; object-fit:cover; border-radius:8px; display:block; margin-bottom:6px }
+.admin #admin-filters { scroll-margin-top:84px }
+.admin .state.waiting { background:#ffede4; color:#502500 }
+.admin .button.danger { color:#ba1a1a; background:white; border-color:#ba1a1a }
+.admin .button.danger:hover { background:#ffdad6 }
+.admin .report-tabs a { padding:8px 12px; border-radius:8px }
+.admin .report-tabs a[aria-current] { background:#e4efe5 }
+.admin figure { margin:24px 0 }
+.admin figcaption { margin-bottom:12px; font-weight:700 }
+.admin figure label { display:grid; grid-template-columns:1fr 2fr 64px; gap:12px; align-items:center; margin:8px 0 }
+.admin progress { width:100%; accent-color:#15543e }
+#admin-results[aria-busy=true] td { color:transparent; background:#e4efe5 }
+#admin-results[aria-busy=true] td>* { visibility:hidden }
+@media(prefers-reduced-motion:no-preference) {
+  #admin-results[aria-busy=true] { animation:inv-pulse .7s infinite alternate }
+}
